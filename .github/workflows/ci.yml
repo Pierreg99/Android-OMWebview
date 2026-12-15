@@ -1,7 +1,7 @@
-name: OMWebView bounded Rust CI
+name: OMWebView bounded Rust and Android CI
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'Cargo*', 'examples/**', '.github/workflows/ci.yml']
+    paths: ['src/**', 'tests/**', 'Cargo*', 'examples/**', 'android/**', 'scripts/**', '.github/workflows/ci.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,4 +17,45 @@ jobs:
       - run: rustc --version && cargo --version
       - run: cargo test --locked --all-targets
       - run: cargo build --locked --release
-      - run: cargo run --locked --quiet --bin omrender < examples/hello.html | tee /tmp/omdisplay && grep -q '^OMDL1' /tmp/omdisplay
+      - run: set -o pipefail; cargo run --locked --quiet --bin omrender < examples/hello.html | tee /tmp/omdisplay && grep -q '^OMDL1' /tmp/omdisplay
+  android:
+    needs: rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      NDK_VERSION: '27.2.12479018'
+      GRADLE_VERSION: '8.9'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Provision bounded Android toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          rustup target add aarch64-linux-android x86_64-linux-android
+          curl --fail --location --retry 2 --max-time 180 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" -o "$RUNNER_TEMP/gradle.zip"
+          sum=$(curl --fail --location --retry 2 --max-time 30 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip.sha256")
+          [[ "$sum" =~ ^[0-9a-f]{64}$ ]]
+          echo "$sum  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$GRADLE_VERSION/bin" >> "$GITHUB_PATH"
+      - name: Link ARM64 and x86_64 JNI libraries
+        run: bash scripts/build-android-native.sh
+      - name: Assemble debug APK
+        working-directory: android
+        run: gradle --no-daemon --max-workers=2 :app:assembleDebug
+      - name: Inspect ELF, APK and signing
+        run: bash scripts/verify-android-apk.sh
+      - name: Upload debug APK and evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: omwebview-debug-apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/build-evidence.txt
+          if-no-files-found: error
+          retention-days: 7

@@ -35,8 +35,9 @@ impl Layout {
                 Node::Text(text) => {
                     // Monospace approximation; exact shaping is a future milestone.
                     let columns = ((self.width - 24) / ((size * 7 / 10).max(1))).max(1) as usize;
-                    for chunk in text.as_bytes().chunks(columns) {
-                        let line = std::str::from_utf8(chunk).map_err(|_| Error::Input)?;
+                    let chars: Vec<char> = text.chars().collect();
+                    for chunk in chars.chunks(columns) {
+                        let line: String = chunk.iter().collect();
                         self.y += size + 8;
                         writeln!(self.output, "T\t12\t{}\t{}\t{:06x}\t{}", self.y, size, color, line)
                             .map_err(|_| Error::Limit)?;
@@ -45,7 +46,7 @@ impl Layout {
                         }
                     }
                 }
-                Node::Element { tag, style, children } => {
+                Node::Element { tag, style, children, .. } => {
                     let child_size = style.size.unwrap_or(if tag == "h1" { 28 } else { size });
                     if tag == "br" { self.y += size + 8; }
                     self.walk(children, child_size, style.color.unwrap_or(color))?;

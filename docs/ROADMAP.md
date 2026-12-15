@@ -1,30 +1,30 @@
 # 100 prioritized phases
 
-Status: I = initial source only, P = partial source, O = open. No accepted phase yet. Wave 01 is bounded to the initial offline path and documentation. A phase advances only on evidence, not file count.
+Status: A = accepted for stated bounded scope, I = initial source only, P = partial source, O = open. Wave 01 CI verified on bbc90399; Wave 02 source and Android workflow await new results. A phase advances only on evidence, not file count.
 
 ## Wave 01
-1. [I] Inventory and baseline
-2. [I] Rust package
+1. [A] Inventory and baseline
+2. [A] Rust package
 3. [P] Bounded parser
 4. [P] Tree DOM
 5. [P] Inline style subset
 6. [P] Text layout subset
-7. [I] Display list protocol
-8. [I] C ABI
-9. [I] CLI demo
-10. [O] Host regression acceptance
+7. [A] Display list protocol
+8. [A] C ABI
+9. [A] CLI demo
+10. [A] Host regression acceptance
 
 ## Wave 02
-11. [O] Tokenizer states
-12. [O] HTML entities
-13. [O] Unicode parsing
-14. [O] Tree construction errors
-15. [O] DOM traversal API
+11. [P] Tokenizer states
+12. [P] HTML entities
+13. [P] Unicode parsing
+14. [P] Tree construction errors
+15. [P] DOM traversal API
 16. [O] DOM mutation
-17. [O] CSS tokenizer
-18. [O] Selector matching
-19. [O] Cascade and inheritance
-20. [O] HTML/CSS conformance fixtures
+17. [P] CSS tokenizer
+18. [P] Selector matching
+19. [P] Cascade and inheritance
+20. [P] HTML/CSS conformance fixtures
 
 ## Wave 03
 21. [O] Box model
@@ -112,7 +112,7 @@ Status: I = initial source only, P = partial source, O = open. No accepted phase
 
 ## Wave 10
 91. [O] Device matrix
-92. [O] APK CI
+92. [P] APK CI
 93. [O] Dependency locks
 94. [O] SBOM
 95. [O] Release signing
@@ -122,4 +122,4 @@ Status: I = initial source only, P = partial source, O = open. No accepted phase
 99. [O] EN masterclass
 100. [O] Independent release gate
 
-Each wave: reproduce previous regression, implement bounded scope, record commands and artifacts, review draft, no automatic merge. Wave 02 begins only after host regression and native build diagnosis.
+Each wave: reproduce previous regression, implement bounded scope, record commands and artifacts, review draft, no automatic merge. Wave 02 host regression baseline verified; native build acceptance pending.

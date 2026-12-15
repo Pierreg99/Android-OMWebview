@@ -10,3 +10,6 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n it.cryopg.omwebview/.MainActivity
 ```
 Inspect visible headings/color, logcat and ABI; verify software and hardware acceleration separately, 16 KiB page alignment, lifecycle and rejected input. Test ARM64 physical device and x86_64 emulator. No release signing key configured. No device or APK evidence yet.
+
+## Wave 02 CI
+NDK 27.2.12479018, SDK/build tools 35, Gradle 8.9 with publisher SHA-256 verification, JDK 17. Single standard Linux Android job (22-minute timeout) after Rust regression. Verify packaged ELF machine types, LOAD alignment, JNI export, debug signature, zip alignment, exact library bytes and SHA-256; upload APK plus logs for seven days. No emulator run, release signing or runtime acceptance. Gradle dependencies not yet fully locked.

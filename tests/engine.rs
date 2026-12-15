@@ -5,7 +5,7 @@ use omwebview::{parse, render, Error, Profile, MAX_INPUT, om_render_v1, om_abi_v
 #[test] fn rejects_script() { assert_eq!(parse("<script>x</script>", 10), Err(Error::Unsupported)); }
 #[test] fn rejects_event_attribute() { assert_eq!(parse("<p onclick=\"x\">x</p>", 10), Err(Error::Unsupported)); }
 #[test] fn rejects_network_resource() { assert!(parse("<img src=\"https://example.com\">", 10).is_err()); }
-#[test] fn rejects_non_ascii() { assert_eq!(parse("é", 10), Err(Error::Input)); }
+#[test] fn unicode_supported() { assert_eq!(parse("é", 10), Ok(vec![omwebview::Node::Text("é".into())])); }
 #[test] fn input_bound() { assert_eq!(parse(&"a".repeat(MAX_INPUT+1), 10), Err(Error::Limit)); }
 #[test] fn depth_bound() { assert_eq!(parse(&"<div>".repeat(40), 100), Err(Error::Limit)); }
 #[test] fn node_bound() { assert_eq!(parse("<p>x</p>", 1), Err(Error::Limit)); }

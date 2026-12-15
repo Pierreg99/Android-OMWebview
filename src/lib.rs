@@ -1,5 +1,8 @@
 //! OMWebView experimental offline rendering core, not a standards-compliant browser.
 mod html;
+mod css;
+pub use css::{query, Selector, parse_stylesheet, Rule};
+pub use html::Style;
 mod layout;
 pub use html::{parse, Node};
 pub use layout::{display_list, Profile};
@@ -13,10 +16,17 @@ pub enum Error {
 }
 
 pub fn render(html: &str, width: u32, profile: Profile) -> Result<String, Error> {
+    render_with_css(html, "", width, profile)
+}
+
+/// Host-only stylesheet API; C ABI v1 remains unchanged.
+pub fn render_with_css(html: &str, css: &str, width: u32, profile: Profile) -> Result<String, Error> {
     if !(64..=4096).contains(&width) {
         return Err(Error::Width);
     }
-    let dom = parse(html, profile.node_limit())?;
+    let mut dom = parse(html, profile.node_limit())?;
+    let rules = css::parse_stylesheet(css)?;
+    css::apply(&mut dom, &rules);
     layout::display_list(&dom, width, profile)
 }
 

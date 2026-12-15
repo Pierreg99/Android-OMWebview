@@ -9,7 +9,7 @@
 <a href="masterclass/EN.md">EN Masterclass</a>
 </p>
 
-> Experimental source, not a production browser or Android System WebView replacement. Build and device acceptance are pending.
+> Experimental source, not a production browser or Android System WebView replacement. Wave 01 host build verified; Wave 02 Android and new regression acceptance pending.
 
 ## Start / Schnellstart
 Host Rust 1.75+:
@@ -20,10 +20,10 @@ cargo run --locked --bin omrender < examples/hello.html
 Android: see [build instructions](docs/ANDROID.md). The demo uses a custom Android View, JNI and an independent Rust parser/layout core. It does not import android.webkit.WebView or Chromium. Android Canvas hardware acceleration is requested; actual GPU execution has not been measured.
 
 ## Scope / Umfang
-Strict ASCII HTML subset, tree DOM, inline color and font-size, approximate text layout, versioned display protocol, native bridge, six bounded profile IDs. No network, script execution, browser standards compliance, process isolation, or production security claim. No release authorization.
+Strict UTF-8 HTML subset, tree DOM/query, bounded entities, inline color/font-size and host tag/class/id stylesheet rules, approximate text layout, versioned display protocol, native bridge, six bounded profile IDs. No network, script execution, browser standards compliance, process isolation, or production security claim. No release authorization.
 
 ## Integrations
 [ABI contract](integrations/ABI-v1.md) · [Threat model](docs/SECURITY.md) · [Agent roles](agents/ROLES.md).
 
 ## Status
-Wave 01 source landed for review; tests and APK not yet verified. No license selected pending owner decision.
+Wave 01: 14/14 host tests, release build and CLI verified ([CI](https://github.com/Pierreg99/Android-OMWebview/actions/runs/49444904671)). Wave 02: 30 tests authored, Android CI added; new results pending. No license selected pending owner decision.
