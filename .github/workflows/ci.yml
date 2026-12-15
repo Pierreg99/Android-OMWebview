@@ -1,0 +1,20 @@
+name: OMWebView bounded Rust CI
+on:
+  pull_request:
+    paths: ['src/**', 'tests/**', 'Cargo*', 'examples/**', '.github/workflows/ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: omwebview-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: rustc --version && cargo --version
+      - run: cargo test --locked --all-targets
+      - run: cargo build --locked --release
+      - run: cargo run --locked --quiet --bin omrender < examples/hello.html | tee /tmp/omdisplay && grep -q '^OMDL1' /tmp/omdisplay
