@@ -1,0 +1,3 @@
+# Bounded engineering roles
+Core: parser/DOM/style/layout and regression. Android: JNI/ABI, lifecycle and build artifacts. Graphics: display lists, frame and GPU evidence. Security: deny-by-default, fuzz, isolation, adversarial fixtures. QA: independently reproduce results. Docs: bilingual tutorials and evidence status. Integration: versioned contracts only; no external repo write without authorization.
+Every handoff: source SHA, scope, command, actual output, status PASS/FAIL/NOT_RUN/BLOCKED, next action. No autonomous providers, paid calls, credentials, unchecked merges or destructive operations.
